@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paris entre copains</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6f1;--card:#fff;--ink:#1b2a1f;--mute:#667366;--line:#dde3d8;--acc:#1f7a4d;--acc-ink:#fff;--win:#1f7a4d;--lose:#c0392b;--wait:#b9770e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121a14;--card:#1b261e;--ink:#e8efe9;--mute:#9bab9e;--line:#2c3b2f;--acc:#3fbf80;--acc-ink:#0c140f;--win:#3fbf80;--lose:#ec7063;--wait:#f0b34a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121a14;--card:#1b261e;--ink:#e8efe9;--mute:#9bab9e;--line:#2c3b2f;--acc:#3fbf80;--acc-ink:#0c140f;--win:#3fbf80;--lose:#ec7063;--wait:#f0b34a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 14px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;background:var(--line);padding:4px;border-radius:12px}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);padding:10px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.t{font-weight:700}.m{color:var(--mute);font-size:.88rem}
+.badge{font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid currentColor}
+.wait{color:var(--wait)}.win{color:var(--win)}.lose{color:var(--lose)}
+button.p{background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.s{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+h2{font-size:1rem;margin:20px 0 8px}
+label.chk{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,94vw);padding:18px}
+dialog::backdrop{background:#0008}
+form label{display:block;font-size:.85rem;color:var(--mute);margin-top:10px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{text-align:center;color:var(--mute);padding:28px 0}
+.neg{color:var(--lose);font-weight:700}.pos{color:var(--win);font-weight:700}
+#note{font-size:.8rem;color:var(--wait);margin:0 0 10px}
+.chip{font-size:.85rem;background:var(--line);border-radius:99px;padding:2px 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>⚽ Paris entre copains</h1>
+<p id="note" hidden></p>
+<div class="tabs" role="tablist">
+  <button id="t1" class="on" role="tab">Paris</button>
+  <button id="t2" role="tab">Qui a payé ?</button>
+</div>
+<div id="v1"></div>
+<div id="v2" hidden></div>
+
+<dialog id="dlg">
+  <form id="f">
+    <strong id="dt">Nouveau pari</strong>
+    <label>Pari / match<input id="title" required placeholder="PSG – OM, victoire PSG"></label>
+    <div class="g2">
+      <label>Date<input id="date" type="date" required></label>
+      <label>Cote<input id="odds" type="number" step="any" min="1" placeholder="2.10"></label>
+    </div>
+    <div class="g2">
+      <label>Mise totale (€)<input id="stake" type="number" step="any" min="0" required placeholder="12.50"></label>
+      <label>Statut<select id="status"><option value="wait">À venir</option><option value="win">Gagné</option><option value="lose">Perdu</option></select></label>
+    </div>
+    <label>Gain potentiel (mise × cote)<input id="gp" readonly placeholder="—"></label>
+    <label>Payé par<input id="payer" list="pl" required placeholder="Prénom"></label>
+    <datalist id="pl"></datalist>
+    <div class="acts" style="justify-content:flex-end;margin-top:16px">
+      <button type="button" class="s" id="cancel">Annuler</button>
+      <button class="p">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="ddlg">
+  <p id="delt" class="t"></p>
+  <div class="acts" style="justify-content:flex-end">
+    <button type="button" class="s" id="dno">Annuler</button>
+    <button type="button" class="p" id="dyes" style="background:var(--lose)">Supprimer</button>
+  </div>
+</dialog>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var bets=[],col=null,editId=null,local=false;
+var L={wait:"À venir",win:"Gagné",lose:"Perdu"};
+function eur(n){return (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:2})+" €"}
+function dfr(d){try{return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}catch(e){return d}}
+function warn(m){var n=$("note");n.hidden=!m;n.textContent=m||""}
+function get(id){return bets.find(function(b){return b.id===id})}
+function clean(b){var o=Object.assign({},b);delete o.id;return o}
+
+function save(id,data){
+  if(local){var b=id&&get(id);if(b)Object.assign(b,data);else bets.push(Object.assign({id:String(Date.now())},data));render();return}
+  try{(id?col.doc(id).set(data):col.add(data)).catch(function(e){warn("Enregistrement impossible : "+((e&&(e.message||e.code))||e))})}
+  catch(e){warn("Enregistrement impossible : "+e.message)}
+}
+function remove(id){
+  bets=bets.filter(function(b){return b.id!==id});render();
+  if(local)return;
+  try{col.doc(id).delete().catch(function(e){warn("Suppression impossible : "+((e&&(e.message||e.code))||e))})}catch(e){warn(e.message)}
+}
+
+function betCard(b){
+  var gain=b.status==="win"&&b.odds?b.stake*b.odds:null;
+  var h='<div class="card"><div class="row"><div><div class="t">'+esc(b.title)+'</div><div class="m">'+esc(dfr(b.date))+' · cote '+esc(b.odds||"–")+' · mise '+eur(b.stake)+'</div></div><span class="badge '+b.status+'">'+L[b.status]+'</span></div>';
+  h+='<div class="m" style="margin-top:8px">💳 Payé par <b>'+esc(b.payer||"?")+'</b></div>';
+  if(gain!==null)h+='<div class="m">Gain : <span class="pos">'+eur(gain)+'</span> (soit +'+eur(gain-b.stake)+')</div>';
+  else if(b.status==="wait"&&b.odds)h+='<div class="m">Gain potentiel : <b>'+eur(b.stake*b.odds)+'</b> (soit +'+eur(b.stake*b.odds-b.stake)+')</div>';
+  h+='<div class="acts">';
+  if(b.status==="wait")h+='<button class="s" data-a="win" data-id="'+esc(b.id)+'">✅ Gagné</button><button class="s" data-a="lose" data-id="'+esc(b.id)+'">❌ Perdu</button>';
+  h+='<button class="s" data-a="edit" data-id="'+esc(b.id)+'">Modifier</button><button class="s" data-a="del" data-id="'+esc(b.id)+'">Supprimer</button></div></div>';
+  return h;
+}
+function renderBets(){
+  var up=bets.filter(function(b){return b.status==="wait"}).sort(function(a,b){return a.date<b.date?-1:1});
+  var done=bets.filter(function(b){return b.status!=="wait"}).sort(function(a,b){return a.date<b.date?1:-1});
+  var h='<button class="p" id="add">+ Ajouter un pari</button>';
+  h+='<h2>À venir ('+up.length+')</h2>'+(up.length?up.map(betCard).join(""):'<div class="empty">Aucun pari à venir</div>');
+  h+='<h2>Réalisés ('+done.length+')</h2>'+(done.length?done.map(betCard).join(""):'<div class="empty">Aucun pari terminé</div>');
+  $("v1").innerHTML=h;
+}
+function renderPay(){
+  var tot={},sum=0;
+  bets.forEach(function(b){var p=(b.payer||"").trim()||"Non renseigné";var t=tot[p]||(tot[p]={s:0,n:0});t.s+=b.stake;t.n++;sum+=b.stake});
+  var names=Object.keys(tot).sort(function(a,b){return tot[b].s-tot[a].s});
+  var h='<h2 style="margin-top:0">Total avancé pour le groupe : '+eur(sum)+'</h2>';
+  if(!names.length)h+='<div class="empty">Aucun pari pour l’instant 🙂</div>';
+  names.forEach(function(p){var t=tot[p],pc=sum?Math.round(t.s/sum*100):0;
+    h+='<div class="card"><div class="row"><span class="t">'+esc(p)+'</span><span class="t">'+eur(t.s)+'</span></div><div class="m">'+t.n+' pari'+(t.n>1?"s":"")+' payé'+(t.n>1?"s":"")+' · '+pc+' %</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'});
+  if(bets.length){h+='<h2>Historique</h2><div class="card">';
+    bets.slice().sort(function(a,b){return a.date<b.date?1:-1}).forEach(function(b){
+      h+='<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>'+esc(b.title)+'<br><span class="m">'+esc(dfr(b.date))+'</span></span><span style="text-align:right"><b>'+esc(b.payer||"?")+'</b><br><span class="m">'+eur(b.stake)+'</span></span></div>'});
+    h+='</div>'}
+  $("v2").innerHTML=h;
+}
+function render(){renderBets();renderPay()}
+
+function tab(n){$("t1").className=n===1?"on":"";$("t2").className=n===2?"on":"";$("v1").hidden=n!==1;$("v2").hidden=n!==2}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+
+function openForm(b){
+  editId=b?b.id:null;$("dt").textContent=b?"Modifier le pari":"Nouveau pari";
+  $("title").value=b?(b.title||""):"";$("date").value=b&&b.date?b.date:new Date().toISOString().slice(0,10);
+  $("odds").value=b&&b.odds?b.odds:"";$("stake").value=b&&b.stake!=null?b.stake:"";$("status").value=b&&b.status?b.status:"wait";
+  $("payer").value=b?(b.payer||""):"";updGp();
+  var seen={};bets.forEach(function(x){if(x.payer)seen[x.payer.trim()]=1});
+  $("pl").innerHTML=Object.keys(seen).map(function(p){return '<option value="'+esc(p)+'">'}).join("");
+  var d=$("dlg");try{d.showModal()}catch(e){d.setAttribute("open","")}
+}
+function closeForm(){var d=$("dlg");try{d.close()}catch(e){d.removeAttribute("open")}}
+$("cancel").onclick=closeForm;
+function updGp(){var s=parseFloat($("stake").value),o=parseFloat($("odds").value);$("gp").value=(s>=0&&o>0)?eur(s*o):""}
+$("stake").oninput=updGp;$("odds").oninput=updGp;
+var delId=null;
+function closeDel(){var d=$("ddlg");try{d.close()}catch(e){d.removeAttribute("open")}}
+$("dno").onclick=closeDel;
+$("dyes").onclick=function(){var i=delId;delId=null;closeDel();if(i)remove(i)};
+$("f").onsubmit=function(e){
+  e.preventDefault();
+  var data={title:$("title").value.trim(),date:$("date").value,odds:parseFloat($("odds").value)||0,stake:parseFloat($("stake").value)||0,status:$("status").value,payer:$("payer").value.trim()};
+  var old=editId?get(editId):null;
+  save(editId,old?Object.assign(clean(old),data):data);closeForm();
+};
+
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("button"):null;if(!t)return;
+  if(t.id==="add"){openForm(null);return}
+  var a=t.getAttribute("data-a");if(!a)return;
+  var id=t.getAttribute("data-id"),b=get(id);if(!b)return;
+  if(a==="win"||a==="lose"){var d=clean(b);d.status=a;save(id,d)}
+  else if(a==="edit")openForm(b);
+  else if(a==="del"){delId=id;$("delt").textContent="Supprimer « "+b.title+" » ?";var d2=$("ddlg");try{d2.showModal()}catch(x){d2.setAttribute("open","")}}
+});
+
+function startLocal(){local=true;warn("Mode local : les données ne sont pas partagées et disparaissent au rechargement.");render()}
+render();
+var timer=setTimeout(function(){warn("Synchronisation lente… les données affichées peuvent ne pas être à jour.")},10000);
+(window.claude?claude.use("db"):Promise.resolve(null)).then(function(db){
+  if(!db){clearTimeout(timer);startLocal();return}
+  col=db.collection("bets");
+  col.onSnapshot(function(s){
+    clearTimeout(timer);warn("");
+    bets=s.docs.map(function(d){var x=d.data();x.id=d.id;x.stake=Number(x.stake)||0;return x});
+    render();
+  },function(){clearTimeout(timer);startLocal()});
+}).catch(function(){clearTimeout(timer);startLocal()});
+})();
+</script>
+</body>
+</html>
