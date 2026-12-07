@@ -46,7 +46,7 @@ input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:
 <p id="note" hidden></p>
 <div class="tabs" role="tablist">
   <button id="t1" class="on" role="tab">Paris</button>
-  <button id="t2" role="tab">Qui a payé ?</button>
+  <button id="t2" role="tab">Bilans et gains</button>
 </div>
 <div id="v1"></div>
 <div id="v2" hidden></div>
@@ -129,7 +129,8 @@ function renderPay(){
   var tot={},sum=0;
   bets.forEach(function(b){var p=(b.payer||"").trim()||"Non renseigné";var t=tot[p]||(tot[p]={s:0,n:0});t.s+=b.stake;t.n++;sum+=b.stake});
   var names=Object.keys(tot).sort(function(a,b){return tot[b].s-tot[a].s});
-  var h='<h2 style="margin-top:0">Total avancé pour le groupe : '+eur(sum)+'</h2>';
+  var eng=0,esp=0,nw=0;bets.forEach(function(b){if(b.status==="wait"){esp+=b.odds?b.stake*b.odds:0;nw++}else eng+=b.stake});
+  var h='<h2 style="margin-top:0">Bilan</h2><div class="card"><div class="row"><span>Mises déjà engagées<br><span class="m">paris réalisés (gagnés ou perdus)</span></span><span class="t">'+eur(eng)+'</span></div><div class="row" style="margin-top:12px"><span>Gains espérés en cours<br><span class="m">'+nw+' pari'+(nw>1?"s":"")+' à venir</span></span><span class="t">'+eur(esp)+'</span></div></div><h2>Qui a payé ? · total '+eur(sum)+'</h2>';
   if(!names.length)h+='<div class="empty">Aucun pari pour l’instant 🙂</div>';
   names.forEach(function(p){var t=tot[p],pc=sum?Math.round(t.s/sum*100):0;
     h+='<div class="card"><div class="row"><span class="t">'+esc(p)+'</span><span class="t">'+eur(t.s)+'</span></div><div class="m">'+t.n+' pari'+(t.n>1?"s":"")+' payé'+(t.n>1?"s":"")+' · '+pc+' %</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'});
